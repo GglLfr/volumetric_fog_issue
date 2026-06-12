@@ -1,6 +1,6 @@
 use bevy::{
     camera_controller::pan_camera::{PanCamera, PanCameraPlugin},
-    light::{FogVolume, NotShadowCaster, NotShadowReceiver, VolumetricFog, VolumetricLight},
+    light::{NotShadowCaster, NotShadowReceiver},
     prelude::*,
 };
 
@@ -32,16 +32,12 @@ fn setup_scene(mut commands: Commands) {
 }
 
 fn enable_shadows(
-    mut commands: Commands,
     mut lights: Query<
-        (
-            Entity,
-            AnyOf<(&mut DirectionalLight, &mut PointLight, &mut SpotLight)>,
-        ),
+        AnyOf<(&mut DirectionalLight, &mut PointLight, &mut SpotLight)>,
         Or<(Added<DirectionalLight>, Added<PointLight>, Added<SpotLight>)>,
     >,
 ) {
-    for (e, (dir, point, spot)) in &mut lights {
+    for (dir, point, spot) in &mut lights {
         if let Some(mut dir) = dir {
             dir.shadow_maps_enabled = true;
         }
