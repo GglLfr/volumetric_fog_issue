@@ -20,7 +20,6 @@ fn setup_scene(mut commands: Commands) {
         .spawn_scene(bsn! {
             Camera3d
             Transform::from_xyz(0., 0., 20.)
-            VolumetricFog
         })
         .insert(PanCamera {
             pan_speed: 10.,
@@ -43,7 +42,6 @@ fn enable_shadows(
     >,
 ) {
     for (e, (dir, point, spot)) in &mut lights {
-        commands.entity(e).insert(VolumetricLight);
         if let Some(mut dir) = dir {
             dir.shadow_maps_enabled = true;
         }
@@ -63,30 +61,17 @@ fn add_entities_imitating_skein(
     entities: Query<(Entity, &Name), Added<Name>>,
 ) {
     for (e, name) in &entities {
-        match &**name {
-            "fog" => {
-                commands.entity(e).insert(FogVolume {
-                    absorption: 0.,
-                    density_factor: 0.1,
-                    scattering: 0.64,
-                    scattering_asymmetry: 0.75,
+        if &**name == "headlight_bulb" {
+            commands.entity(e).insert((
+                NotShadowCaster,
+                NotShadowReceiver,
+                PointLight {
+                    shadow_maps_enabled: true,
+                    intensity: 750000.,
+                    radius: 0.6,
                     ..default()
-                });
-            }
-            "headlight_bulb" => {
-                commands.entity(e).insert((
-                    NotShadowCaster,
-                    NotShadowReceiver,
-                    PointLight {
-                        shadow_maps_enabled: true,
-                        intensity: 750000.,
-                        radius: 0.6,
-                        ..default()
-                    },
-                    VolumetricLight,
-                ));
-            }
-            _ => {}
+                },
+            ));
         }
     }
 }
